@@ -1,115 +1,775 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Friday Flip</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/shared.css">
-  <link rel="stylesheet" href="../assets/css/friday-flip.css">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #0000e9; -webkit-text-stroke: #0000e9}
+    p.p2 {margin: 0.0px 0.0px 12.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
+    p.p3 {margin: 0.0px 0.0px 12.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000; min-height: 14.0px}
+    span.s1 {font: 12.0px 'Times New Roman'; text-decoration: underline ; font-kerning: none}
+    span.s2 {font: 12.0px Times; text-decoration: underline ; font-kerning: none}
+    span.s3 {font-kerning: none}
+  </style>
 </head>
-<body class="app-shell flex flex-col items-center px-4 py-8">
-  <nav class="mb-8 w-full max-w-6xl">
-    <a href="../index.html" class="text-sm font-bold text-indigo-100 hover:text-white">← All modes</a>
-  </nav>
-
-  <header class="mb-10 text-center">
-    <p class="app-kicker mb-3">Interactive Meeting Tool</p>
-    <h1 class="text-5xl font-black tracking-tight text-white md:text-6xl">The Friday Flip</h1>
-    <p class="mt-2 text-lg font-light italic text-indigo-200">Spin a person, reveal a weekly reflection prompt.</p>
-  </header>
-
-  <main class="grid w-full max-w-6xl grid-cols-1 items-start gap-8 lg:grid-cols-12">
-    <section class="flex flex-col items-center gap-8 lg:col-span-7">
-      <div class="wheel-container">
-        <div class="wheel-pointer"></div>
-        <svg id="wheel-svg" viewBox="0 0 500 500" aria-label="Category wheel">
-          <circle cx="250" cy="250" r="248" fill="rgba(30, 27, 75, 0.9)" stroke="#4f46e5" stroke-width="4"></circle>
-          <g id="wheel-content"></g>
-          <circle cx="250" cy="250" r="25" fill="#f8fafc" stroke="#1e1b4b" stroke-width="6"></circle>
-          <circle cx="250" cy="250" r="8" fill="#4f46e5"></circle>
-        </svg>
-      </div>
-
-      <div class="flex w-full max-w-sm items-center justify-center gap-4">
-        <button id="spinBtn" class="btn-pushable flex-1">
-          <span class="btn-shadow"></span>
-          <span class="btn-edge"></span>
-          <span class="btn-front">SPIN TO REVEAL</span>
-        </button>
-        <button id="muteBtn" class="icon-button shrink-0 border border-slate-200 bg-white/95 text-indigo-600 shadow-sm hover:border-indigo-400" title="Toggle sound" aria-label="Toggle sound">
-          <span id="soundOnIcon">🔊</span>
-          <span id="soundOffIcon" class="hidden text-slate-400">🔇</span>
-        </button>
-      </div>
-
-      <aside class="glass-card relative mt-4 w-full max-w-lg rounded-3xl border-l-4 border-indigo-500 p-5">
-        <div class="flex items-center gap-4">
-          <div class="animate-float flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg">⚡</div>
-          <div>
-            <p class="text-xs font-bold uppercase tracking-tighter text-indigo-500">Spin-Master 2.5</p>
-            <p id="aiCommentary" class="text-sm italic leading-relaxed text-slate-700"></p>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <section class="flex flex-col gap-6 lg:col-span-5">
-      <div id="resultCard" class="result-entry glass-card hidden overflow-hidden rounded-3xl border-t-8 border-indigo-500">
-        <div class="p-8">
-          <span class="mb-2 block text-xs font-black uppercase tracking-widest text-indigo-400">The Verdict</span>
-          <h2 id="resultName" class="mb-2 text-5xl font-extrabold text-slate-900"></h2>
-          <div class="inline-flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-800">
-            <span>★</span>
-            <span id="resultCategory">Category</span>
-          </div>
-
-          <div id="aiPromptArea" class="mt-8 hidden rounded-2xl border border-indigo-100 bg-indigo-50/50 p-5">
-            <span class="mb-3 block text-[10px] font-bold uppercase tracking-widest text-indigo-400">AI Deep Dive</span>
-            <p id="aiPromptText" class="text-sm font-medium italic leading-snug text-indigo-900"></p>
-          </div>
-
-          <div class="mt-8 grid grid-cols-1 gap-3">
-            <button id="aiBtn" class="rounded-xl bg-slate-900 py-4 font-bold text-white shadow-xl transition-all hover:bg-black active:scale-95">Generate AI Question</button>
-            <div class="grid grid-cols-2 gap-3">
-              <button id="acceptBtn" class="rounded-xl bg-emerald-500 py-3 font-bold text-white shadow-lg transition-all hover:bg-emerald-600 active:scale-95">I'll Answer</button>
-              <button id="nominateBtn" class="rounded-xl border-2 border-slate-200 bg-white py-3 font-bold text-slate-600 transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-95">Pass/Nominate</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="nominationPanel" class="result-entry glass-card hidden rounded-3xl p-6">
-        <h3 class="mb-4 text-lg font-bold text-slate-800">Choose a Substitute</h3>
-        <div id="nomineeList" class="mb-6 grid grid-cols-2 gap-2"></div>
-        <button id="cancelNominationBtn" class="w-full text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-600">Cancel</button>
-      </div>
-
-      <div class="glass-card rounded-3xl p-6">
-        <div class="mb-4 flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-black uppercase tracking-widest text-slate-400">Team Presence</h3>
-            <p class="text-[10px] text-slate-400">Click a badge to toggle attendance</p>
-          </div>
-          <span id="teamCount" class="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-600"></span>
-        </div>
-        <div id="teamGrid" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <div class="glass-card rounded-3xl p-6">
-        <h3 class="mb-4 text-sm font-black uppercase tracking-widest text-slate-400">Recent Highlights</h3>
-        <div id="historyLog" class="max-h-[150px] space-y-3 overflow-y-auto pr-2 text-xs">
-          <p class="text-slate-400 italic">No spins yet. Let's start the show!</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script src="../assets/js/shared.js"></script>
-  <script src="../assets/js/friday-flip.js"></script>
+<body>
+<p class="p1"><span class="s1"><a href="file:///Users/linda.benjamin/Documents/spin-machine/site/index.html">←<span class="s2"> All modes</span></a></span></p>
+<p class="p2"><span class="s3">Interactive Meeting Tool</span></p>
+<p class="p2"><span class="s3">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p2"><span class="s3">&lt;html lang="en"&gt;</span></p>
+<p class="p2"><span class="s3">&lt;head&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;title&gt;The Friday Flip &amp; Spin v2&lt;/title&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"&gt;&lt;/script&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&amp;display=swap" rel="stylesheet"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;style&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>:root {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>--primary: #4f46e5;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>--primary-dark: #3730a3;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>--accent: #f43f5e;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>body {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>font-family: 'Outfit', sans-serif;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: #f8fafc;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background-image:<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%),<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%),<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>min-height: 100vh;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>color: #1e293b;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.glass-card {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: rgba(255, 255, 255, 0.95);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>backdrop-filter: blur(10px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border: 1px solid rgba(255, 255, 255, 0.2);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>/* Wheel Styles */</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.wheel-container {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: relative;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: min(90vw, 480px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: min(90vw, 480px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>perspective: 1000px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>#wheel-svg {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>filter: drop-shadow(0 15px 30px rgba(0,0,0,0.2));</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.wheel-pointer {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: absolute;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>top: -15px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>left: 50%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateX(-50%);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: 40px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: 50px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: var(--accent);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>clip-path: polygon(50% 100%, 0 0, 100% 0);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>z-index: 50;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>/* 3D Spin Button */</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: relative;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border: none;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: transparent;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>padding: 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>cursor: pointer;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>outline-offset: 4px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: filter 250ms;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>user-select: none;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-shadow {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: absolute;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>top: 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>left: 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border-radius: 12px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: hsl(0deg 0% 0% / 0.25);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>will-change: transform;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(2px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 600ms cubic-bezier(.3, .7, .4, 1);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-edge {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: absolute;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>top: 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>left: 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: 100%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border-radius: 12px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: linear-gradient(</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>to left,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>hsl(243deg 75% 30%) 0%,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>hsl(243deg 75% 45%) 8%,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>hsl(243deg 75% 45%) 92%,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>hsl(243deg 75% 30%) 100%</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-front {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>display: block;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>position: relative;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>padding: 12px 42px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border-radius: 12px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>font-size: 1.25rem;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>color: white;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>background: var(--primary);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>will-change: transform;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(-4px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 600ms cubic-bezier(.3, .7, .4, 1);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>font-weight: 800;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable:hover .btn-front {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(-6px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 250ms cubic-bezier(.3, .7, .4, 1.5);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable:active .btn-front {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(-2px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 34ms;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable:hover .btn-shadow {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(4px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 250ms cubic-bezier(.3, .7, .4, 1.5);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable:active .btn-shadow {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transform: translateY(1px);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>transition: transform 34ms;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.btn-pushable:disabled {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>filter: grayscale(0.8);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>cursor: not-allowed;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>/* Animations */</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>@keyframes float {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>0%, 100% { transform: translateY(0); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>50% { transform: translateY(-5px); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.animate-float { animation: float 3s ease-in-out infinite; }</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.result-entry {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>@keyframes slideIn {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>from { opacity: 0; transform: scale(0.9) translateY(20px); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>to { opacity: 1; transform: scale(1) translateY(0); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>.loader {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>width: 20px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>height: 20px;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border: 3px solid #FFF;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border-bottom-color: transparent;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>border-radius: 50%;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>display: inline-block;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>box-sizing: border-box;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>animation: rotation 1s linear infinite;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>@keyframes rotation {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>0% { transform: rotate(0deg); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>100% { transform: rotate(360deg); }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;/style&gt;</span></p>
+<p class="p2"><span class="s3">&lt;/head&gt;</span></p>
+<p class="p2"><span class="s3">&lt;body class="flex flex-col items-center py-10 px-4"&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;!-- Header Section --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;header class="text-center mb-10"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;div class="inline-block px-4 py-1 bg-indigo-500/20 text-indigo-200 rounded-full text-xs font-bold tracking-widest uppercase mb-3 border border-indigo-400/30"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>Interactive Meeting Tool</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;h1 class="text-5xl md:text-6xl font-black text-white tracking-tight"&gt;The Friday Flip&lt;/h1&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;p class="text-indigo-200 mt-2 text-lg font-light italic"&gt;Clean version. Infinite possibilities.&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;/header&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">        </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;!-- Left: The Wheel --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-7 flex flex-col items-center gap-8"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div class="wheel-container"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div class="wheel-pointer"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;svg id="wheel-svg" viewBox="0 0 500 500"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;!-- Outer Ring --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;circle cx="250" cy="250" r="248" fill="rgba(30, 27, 75, 0.9)" stroke="#4f46e5" stroke-width="4" /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;g id="wheel-content"&gt;&lt;/g&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;!-- Center Cap --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;circle cx="250" cy="250" r="25" fill="#f8fafc" stroke="#1e1b4b" stroke-width="6" /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;circle cx="250" cy="250" r="8" fill="#4f46e5" /&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/svg&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center gap-4 w-full max-w-sm justify-center"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;button id="spinBtn" class="btn-pushable flex-1"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="btn-shadow"&gt;&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="btn-edge"&gt;&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="btn-front"&gt;SPIN TO REVEAL&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/button&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;!-- Audio Toggle Control --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;button id="muteBtn" onclick="toggleMute()" class="p-4 bg-white/95 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-400 hover:text-indigo-600 transition-all flex items-center justify-center shrink-0" title="Toggle Sound"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;svg id="soundOnIcon" class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/&gt;&lt;/svg&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;svg id="soundOffIcon" class="w-6 h-6 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zm10.95-6.95l4.95 4.95m0-4.95l-4.95 4.95"/&gt;&lt;/svg&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;!-- AI Commentary Bubble --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div class="w-full max-w-lg glass-card rounded-3xl p-5 relative mt-4 border-l-4 border-indigo-500"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div class="flex items-center gap-4"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0 shadow-lg animate-float"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/&gt;&lt;/svg&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs font-bold text-indigo-500 uppercase tracking-tighter"&gt;Spin-Master 2.5&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;p id="aiCommentary" class="text-slate-700 italic text-sm leading-relaxed"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>"Ready to wrap up the week? Give the wheel a whirl and let's see who's carrying the torch!"</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;!-- Right: Control Panel &amp; Results --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-5 flex flex-col gap-6"&gt;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;!-- Result Display (The Verdict) --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div id="resultCard" class="hidden glass-card rounded-3xl overflow-hidden result-entry border-t-8 border-indigo-500"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div class="p-8"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2 block"&gt;The Verdict&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;h2 id="resultName" class="text-5xl font-extrabold text-slate-900 mb-2"&gt;&lt;/h2&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div id="resultCategoryContainer" class="inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-800 rounded-lg text-sm font-bold border border-yellow-200"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"&gt;&lt;path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"&gt;&lt;/path&gt;&lt;/svg&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;span id="resultCategory"&gt;Category&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div id="aiPromptArea" class="mt-8 p-5 bg-indigo-50/50 rounded-2xl border border-indigo-100 hidden"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;div class="flex items-center justify-between mb-3"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest"&gt;AI Deep Dive&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;div class="flex gap-1"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                                </span>&lt;span class="w-1.5 h-1.5 rounded-full bg-indigo-400"&gt;&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                                </span>&lt;span class="w-1.5 h-1.5 rounded-full bg-indigo-300"&gt;&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;p id="aiPromptText" class="text-indigo-900 font-medium italic text-sm leading-snug"&gt;&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div class="grid grid-cols-1 gap-3 mt-8"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;button id="aiBtn" onclick="generateAiDeepDive()" class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-black text-white py-4 rounded-xl font-bold transition-all shadow-xl active:scale-95 group"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;span class="group-hover:rotate-12 transition-transform"&gt;✨&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>Generate AI Question</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;div class="grid grid-cols-2 gap-3"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;button onclick="acceptTurn()" class="bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-bold transition-all shadow-lg active:scale-95"&gt;I'll Answer!&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>&lt;button onclick="toggleNomination()" class="bg-white border-2 border-slate-200 hover:border-indigo-500 text-slate-600 hover:text-indigo-600 py-3 rounded-xl font-bold transition-all active:scale-95"&gt;Pass/Nominate&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;!-- Nomination Panel --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div id="nominationPanel" class="hidden glass-card rounded-3xl p-6 result-entry"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;h3 class="text-lg font-bold text-slate-800 mb-4"&gt;Choose a Substitute&lt;/h3&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div id="nomineeList" class="grid grid-cols-2 gap-2 mb-6"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;button onclick="toggleNomination()" class="w-full text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-slate-600"&gt;Cancel&lt;/button&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;!-- Team Status --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;div class="glass-card rounded-3xl p-6"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div class="flex items-center justify-between mb-4"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;div class="flex flex-col"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;h3 class="text-sm font-black text-slate-400 uppercase tracking-widest"&gt;Team Presence&lt;/h3&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>&lt;p class="text-[10px] text-slate-400"&gt;Click a badge to toggle attendance&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span id="teamCount" class="px-2 py-0.5 bg-indigo-100 text-indigo-600 rounded text-[10px] font-bold"&gt;&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div id="teamGrid" class="flex flex-wrap gap-2"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>&lt;!-- History Log --&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">             </span>&lt;div class="glass-card rounded-3xl p-6"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;h3 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-4"&gt;Recent Highlights&lt;/h3&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div id="historyLog" class="space-y-3 max-h-[150px] overflow-y-auto pr-2 custom-scrollbar text-xs"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;p class="text-slate-400 italic"&gt;No spins yet. Let's start the show!&lt;/p&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">             </span>&lt;/div&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;/main&gt;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;script&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- PROCEDURAL AUDIO MANAGER (Web Audio API) ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const SoundManager = {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>ctx: null,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>isPlayingTrack: false,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>muted: false,</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>init() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (!this.ctx) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>this.ctx = new (window.AudioContext || window.webkitAudioContext)();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (this.ctx.state === 'suspended') {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>this.ctx.resume();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>},</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>toggleMute() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.muted = !this.muted;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (this.muted) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>this.stopSpinningMelody();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>return this.muted;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>},</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>playTick() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (this.muted) return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.init();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const osc = this.ctx.createOscillator();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const gain = this.ctx.createGain();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.connect(gain);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>gain.connect(this.ctx.destination);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.type = 'triangle';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.frequency.setValueAtTime(600, this.ctx.currentTime);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.04);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>gain.gain.setValueAtTime(0.06, this.ctx.currentTime);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.start();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>osc.stop(this.ctx.currentTime + 0.04);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>},</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>playSpinningMelody(durationMs) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (this.muted) return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.init();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.isPlayingTrack = true;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>// Fun playful pentatonic arpeggio notes</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>let noteIndex = 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const startTime = this.ctx.currentTime;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const totalDuration = durationMs / 1000;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const scheduleNextNote = () =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>if (!this.isPlayingTrack || this.muted) return;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                    </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const elapsed = this.ctx.currentTime - startTime;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>if (elapsed &gt;= totalDuration) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>this.isPlayingTrack = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>// Dynamically slow down note intervals as the wheel slows down</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const progress = elapsed / totalDuration; // 0 to 1</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const interval = 0.08 + (progress * 0.22); // Starts fast, winds down</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const osc = this.ctx.createOscillator();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const gain = this.ctx.createGain();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.connect(gain);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.connect(this.ctx.destination);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.type = 'sine';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>// Note pitch drops slightly near deceleration</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const pitchMultiplier = 1 - (progress * 0.15);<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const baseFreq = notes[noteIndex % notes.length];</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                    </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.frequency.setValueAtTime(baseFreq * pitchMultiplier, this.ctx.currentTime);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                    </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.gain.setValueAtTime(0.03, this.ctx.currentTime);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + interval - 0.01);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.start();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.stop(this.ctx.currentTime + interval);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>noteIndex++;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>setTimeout(scheduleNextNote, interval * 1000);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>};</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>scheduleNextNote();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>},</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>stopSpinningMelody() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.isPlayingTrack = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>},</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>playWinFanfare() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (this.muted) return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>this.init();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const fanfareNotes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>fanfareNotes.forEach((freq, idx) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const osc = this.ctx.createOscillator();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const gain = this.ctx.createGain();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.connect(gain);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.connect(this.ctx.destination);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.type = 'triangle';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.frequency.setValueAtTime(freq, this.ctx.currentTime + (idx * 0.09));</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                    </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.gain.setValueAtTime(0.0, this.ctx.currentTime);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.gain.linearRampToValueAtTime(0.06, this.ctx.currentTime + (idx * 0.09) + 0.02);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + (idx * 0.09) + 0.4);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.start();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>osc.stop(this.ctx.currentTime + (idx * 0.09) + 0.5);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>};</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function toggleMute() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const isMuted = SoundManager.toggleMute();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- CONFIGURATION ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const apiKey = "";<span class="Apple-converted-space"> </span></span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">        </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// Updated roster: Added Chris to the existing team list</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const team = ['Filipa', 'Mike', 'Rick', 'Catherine', 'Linda', 'Steve', 'Robert', 'Kyle', 'Natasha', 'Chris'];</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>let activeTeam = [...team];</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">        </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const categories = [</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Client HL", full: "Highlight of the Week on Client", icon: "🤝" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Pipeline HL", full: "Highlight of the Week on Pipeline", icon: "🚀" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Personal HL", full: "Highlight of the Week in Personal Life", icon: "🌟" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Lowlight", full: "Lowlight of the Week", icon: "📉" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Weekend Plans", full: "Plans for the Weekend", icon: "🏖️" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Key Lesson", full: "Key Lesson Learned this Week", icon: "🧠" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Media: Work", full: "Work-related Media Recommendation", icon: "🛠️" },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>{ short: "Media: Life", full: "Life-related Media Recommendation", icon: "🍕" }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>];</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const palette = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#f97316', '#fbbf24'];</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- STATE ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>let rotation = 0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>let isSpinning = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>let lastResult = { name: null, category: null, fullCategory: null };</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>let spinHistory = [];</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- ELEMENTS ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const wheelContent = document.getElementById('wheel-content');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const wheelSvg = document.getElementById('wheel-svg');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const spinBtn = document.getElementById('spinBtn');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const aiCommentary = document.getElementById('aiCommentary');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const resultCard = document.getElementById('resultCard');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const resultName = document.getElementById('resultName');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const resultCategory = document.getElementById('resultCategory');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const aiPromptText = document.getElementById('aiPromptText');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const aiPromptArea = document.getElementById('aiPromptArea');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const aiBtn = document.getElementById('aiBtn');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const nominationPanel = document.getElementById('nominationPanel');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const teamGrid = document.getElementById('teamGrid');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>const historyLog = document.getElementById('historyLog');</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- INITIALIZATION ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function init() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>renderWheel();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>renderTeam();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>updateHistory();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>updateSpinButtonState();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function describeArc(x, y, radius, startAngle, endAngle) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const start = polarToCartesian(x, y, radius, endAngle);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const end = polarToCartesian(x, y, radius, startAngle);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const largeArcFlag = endAngle - startAngle &lt;= 180 ? "0" : "1";</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>return ["M", x, y, "L", start.x, start.y, "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y, "Z"].join(" ");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function polarToCartesian(centerX, centerY, radius, angleInDegrees) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>return { x: centerX + (radius * Math.cos(angleInRadians)), y: centerY + (radius * Math.sin(angleInRadians)) };</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function renderWheel() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const angleStep = 360 / categories.length;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>wheelContent.innerHTML = '';</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>categories.forEach((cat, i) =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const startAngle = i * angleStep;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const endAngle = (i + 1) * angleStep;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const path = document.createElementNS("http://www.w3.org/2000/svg", "path");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>path.setAttribute("d", describeArc(250, 250, 240, startAngle, endAngle));</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>path.setAttribute("fill", palette[i % palette.length]);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>path.setAttribute("stroke", "rgba(255,255,255,0.1)");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>path.setAttribute("stroke-width", "1");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>wheelContent.appendChild(path);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const textAngle = startAngle + (angleStep / 2);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const textPos = polarToCartesian(250, 250, 165, textAngle);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const text = document.createElementNS("http://www.w3.org/2000/svg", "text");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("x", textPos.x);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("y", textPos.y);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("fill", "white");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("font-size", "13");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("font-weight", "800");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("text-anchor", "middle");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("dominant-baseline", "middle");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.setAttribute("transform", `rotate(${textAngle}, ${textPos.x}, ${textPos.y})`);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>text.textContent = cat.short.toUpperCase();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>wheelContent.appendChild(text);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const iconPos = polarToCartesian(250, 250, 215, textAngle);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const icon = document.createElementNS("http://www.w3.org/2000/svg", "text");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("x", iconPos.x);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("y", iconPos.y);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("font-size", "20");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("text-anchor", "middle");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("dominant-baseline", "middle");</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.setAttribute("transform", `rotate(${textAngle}, ${iconPos.x}, ${iconPos.y})`);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>icon.textContent = cat.icon;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>wheelContent.appendChild(icon);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function renderTeam() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>teamGrid.innerHTML = '';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>document.getElementById('teamCount').innerText = `${activeTeam.length}/${team.length} Present`;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>team.forEach(name =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const isActive = activeTeam.includes(name);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const badge = document.createElement('button');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>badge.type = 'button';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>badge.className = `px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm border ${</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>isActive<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700 hover:scale-105 active:scale-95 cursor-pointer'<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>: 'bg-slate-100 text-slate-400 border-slate-200 line-through opacity-50 hover:bg-slate-200 hover:opacity-80 cursor-pointer'</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}`;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>badge.innerText = name;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>badge.onclick = () =&gt; togglePresence(name);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>teamGrid.appendChild(badge);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// Toggles active presence in array</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function togglePresence(name) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (isSpinning) return;<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const index = activeTeam.indexOf(name);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (index &gt; -1) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>activeTeam.splice(index, 1);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>} else {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>activeTeam.push(name);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>renderTeam();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>updateSpinButtonState();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function updateSpinButtonState() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (activeTeam.length === 0) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>spinBtn.disabled = true;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>aiCommentary.innerText = "🚨 Hold up! Tap team members down below to mark them present before spinning.";</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>} else {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (!isSpinning) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>spinBtn.disabled = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>aiCommentary.innerText = "Ready to wrap up the week? Give the wheel a whirl and let's see who's carrying the torch!";</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// Track rotation degree to trigger audio ticks perfectly synchronized with wheel ease</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function animateWheelTicks(startRot, targetRot, durationMs) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const startTime = performance.now();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>let lastTickedRot = startRot;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const segmentSize = 360 / categories.length; // 45 degrees</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>function update() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (!isSpinning) return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const now = performance.now();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const elapsed = now - startTime;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const progress = Math.min(elapsed / durationMs, 1);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>// Emulate ease-out bezier curve P0=0, P1=0.15, P2=0.85, P3=1</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const easeProgress = 3 * (1 - progress) * (1 - progress) * progress * 0.15 + 3 * (1 - progress) * progress * progress * 0.85 + progress * progress * progress;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const currentRot = startRot + (targetRot - startRot) * easeProgress;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (Math.abs(currentRot - lastTickedRot) &gt;= segmentSize) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>SoundManager.playTick();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>lastTickedRot = currentRot;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>if (progress &lt; 1) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>requestAnimationFrame(update);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>requestAnimationFrame(update);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- SPIN ENGINE ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>spinBtn.onclick = () =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (isSpinning || activeTeam.length === 0) return;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>// Start audio session context on user click</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>SoundManager.init();</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>isSpinning = true;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>spinBtn.disabled = true;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultCard.classList.add('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>nominationPanel.classList.add('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiPromptArea.classList.add('hidden');</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const durationMs = 5000;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const spinRot = 1440 + Math.floor(Math.random() * 3600);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const targetRotation = rotation + spinRot;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>// Trigger dynamic tick sound generator matching SVG deceleration</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>animateWheelTicks(rotation, targetRotation, durationMs);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>// Play continuous retro synth spinner melody</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>SoundManager.playSpinningMelody(durationMs);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>rotation = targetRotation;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>wheelSvg.style.transform = `rotate(${rotation}deg)`;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiCommentary.innerText = "The wheel is deciding the fate of the team...";</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>isSpinning = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>SoundManager.stopSpinningMelody();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>SoundManager.playWinFanfare();</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const actualDeg = rotation % 360;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const index = Math.floor(((360 - actualDeg) % 360) / (360 / categories.length));</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const category = categories[index];</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const winner = activeTeam[Math.floor(Math.random() * activeTeam.length)];</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>lastResult = { name: winner, category: category.short, fullCategory: category.full };</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>showResult(winner, category);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>confetti({</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>particleCount: 100,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>spread: 70,</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>origin: { y: 0.6 },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>colors: palette</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}, durationMs);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>};</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function showResult(name, category) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultName.innerText = name;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultCategory.innerText = category.full;<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultCard.classList.remove('hidden');</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}, 200);</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiCommentary.innerText = `"${name}" has been chosen for ${category.short}! The floor is yours.`;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function toggleNomination() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultCard.classList.add('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>nominationPanel.classList.remove('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const list = document.getElementById('nomineeList');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>list.innerHTML = '';</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>activeTeam.filter(n =&gt; n !== lastResult.name).forEach(name =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const b = document.createElement('button');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>b.className = 'p-3 bg-white border-2 border-slate-100 rounded-xl font-bold text-sm hover:border-indigo-500 hover:text-indigo-600 transition-all';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>b.innerText = name;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>b.onclick = () =&gt; {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>lastResult.name = name;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>showResult(name, { short: lastResult.category, full: lastResult.fullCategory });</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>nominationPanel.classList.add('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>};</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>list.appendChild(b);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (activeTeam.length &lt;= 1) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>const warning = document.createElement('p');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>warning.className = 'text-xs text-red-400 italic text-center col-span-2 py-2';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>warning.innerText = "Nobody else is present to nominate!";</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>list.appendChild(warning);</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function acceptTurn() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>spinHistory.unshift({<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>name: lastResult.name,<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>category: lastResult.category,<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })<span class="Apple-converted-space"> </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>updateHistory();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>spinBtn.disabled = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiCommentary.innerText = `Excellent response from ${lastResult.name}! Who is next?`;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>resultCard.classList.add('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>window.scrollTo({ top: 0, behavior: 'smooth' });</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>function updateHistory() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>if (spinHistory.length === 0) return;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>historyLog.innerHTML = spinHistory.map(item =&gt; `</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-100"&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="font-bold text-slate-700"&gt;${item.name}&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="text-indigo-500 text-[10px] font-medium italic"&gt;${item.category}&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>&lt;span class="text-slate-300"&gt;${item.time}&lt;/span&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>`).join('');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>// --- AI INTEGRATION ---</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>async function callGemini(prompt, system) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const apiTarget = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>for (let i = 0; i &lt; 3; i++) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>try {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const response = await fetch(apiTarget, {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>method: 'POST',</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>headers: { 'Content-Type': 'application/json' },</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>body: JSON.stringify({</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>contents: [{ parts: [{ text: prompt }] }],</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                            </span>systemInstruction: { parts: [{ text: system }] }</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                        </span>})</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>});</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>const data = await response.json();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>return data.candidates?.[0]?.content?.parts?.[0]?.text;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>} catch (e) {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                    </span>await new Promise(r =&gt; setTimeout(r, 1000 * Math.pow(2, i)));</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>return "Spin-Master is a bit quiet today. Try again in a moment!";</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>async function generateAiDeepDive() {</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiBtn.disabled = true;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiBtn.innerHTML = '&lt;span class="loader"&gt;&lt;/span&gt;';</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const prompt = `Ask ${lastResult.name} a zany, sharp, and intellectually witty deep-dive question about their "${lastResult.fullCategory}".`;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const system = `You are Spin-Master 2.5, a legendary team host. You are famous for questions that are clever, slightly irreverent, and avoid tired metaphors like 'movies', 'theatre', or 'stages'.<span class="Apple-converted-space"> </span></span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>Key context for categories:</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>- 'Pipeline' is specifically about business development, the thrill of the hunt, and the strategic grit needed to win new client engagements.</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>- 'Client' is about the art of delivery and keeping partners thrilled through complex work.</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>- 'Lowlights' should be handled with witty empathy—turning a fail into a sharp lesson.</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>- 'Media' recommendations should be treated like life-changing revelations that define one's character.</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>- 'Weekend' optimization should be treated like a high-stakes vacation strategy.</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>Keep it to exactly one sentence. Be bold, specific, and unconventionally smart. Avoid corporate-speak.`;</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>const result = await callGemini(prompt, system);</span></p>
+<p class="p3"><span class="s3"><span class="Apple-converted-space">            </span></span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiPromptText.innerText = result;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiPromptArea.classList.remove('hidden');</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiBtn.disabled = false;</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">            </span>aiBtn.innerHTML = '✨ Question Generated';</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p3"><span class="s3"></span><br></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">        </span>init();</span></p>
+<p class="p2"><span class="s3"><span class="Apple-converted-space">    </span>&lt;/script&gt;</span></p>
+<p class="p2"><span class="s3">&lt;/body&gt;</span></p>
+<p class="p2"><span class="s3">&lt;/html&gt;</span></p>
 </body>
 </html>
